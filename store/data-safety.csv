@@ -1,0 +1,7 @@
+question,answer
+Does your app collect or share any of the required user data types?,No
+Is all of the user data collected by your app encrypted in transit?,Not applicable (no data collected)
+Do you provide a way for users to request that their data is deleted?,Not applicable (no data collected; uninstalling the app removes progress saved on the phone)
+Ads,The app contains no ads
+Internet permission,None (the app has no internet access)
+Third-party SDKs,None

@@ -1,0 +1,1 @@
+# Permissions this app may ask for, one per line. Children's apps start with none.

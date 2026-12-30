@@ -1,0 +1,16 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+*.apk
+*.aab
+*service-account*.json
+.idea/
+prompts-for-learning.md
+*.onnx
+*.gguf
+*.tzf
