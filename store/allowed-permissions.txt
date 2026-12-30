@@ -1,1 +1,5 @@
-# Permissions this app may ask for, one per line. Children's apps start with none.
+# Permissions this app may ask for, one per line. Each is explained in site/privacy.html.
+# To download a model the person chose.
+android.permission.INTERNET
+# To write down speech.
+android.permission.RECORD_AUDIO

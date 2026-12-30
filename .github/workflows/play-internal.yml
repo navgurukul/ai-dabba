@@ -1,7 +1,7 @@
-# Every push to main tests Offline Models, builds it, signs it and releases it to the Play internal testing track.
+# Every push to main tests AI Dabba, builds it, signs it and releases it to the Play internal testing track.
 # Production is not released on every push: run this workflow with "production" ticked once a build has been checked on
 # internal testing. It reaches everyone after Google's review.
-# "What's new" comes from store/release-notes.txt, which whoever pushes writes for parents in the same push; never raw
+# "What's new" comes from store/release-notes.txt, which whoever pushes writes for users in the same push; never raw
 # commit text. Setup and secrets: store/play-ci.md.
 name: Release to Play internal testing (production on request)
 
@@ -88,13 +88,23 @@ jobs:
           [ -n "$base" ] || base="$(python -I tools/play_release.py last-sha --track internal)"
           python -I tools/release_notes.py "$base" > "$RUNNER_TEMP/notes.txt"
 
-      - name: Unit tests and content checks
-        run: ./gradlew --no-daemon :core:test testDebugUnitTest lintRelease
+      - name: Listening engine from the last run, when nothing in it changed
+        id: native
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/jniLibs
+          key: native-${{ hashFiles('tools/build_native.sh', 'native/**') }}
+      - name: Build the listening engine (TinyASR, pinned commit)
+        if: steps.native.outputs.cache-hit != 'true'
+        run: tools/build_native.sh
+
+      - name: Unit tests and lint
+        run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:lintRelease
 
       - name: Build the bundle (signed when the Play secrets are set)
-        run: ./gradlew --no-daemon bundleRelease assembleRelease -PversionCode=${{ steps.version.outputs.code || 1 }}
+        run: ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease -PversionCode=${{ steps.version.outputs.code || 1 }}
 
-      - name: Children's app checks (no permissions, no tracking libraries, small download)
+      - name: Release checks (permissions, no tracking libraries, engines, no model inside, small download)
         run: python -I tools/check_release.py
 
       - name: No Play secrets yet

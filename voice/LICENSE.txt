@@ -1,0 +1,13 @@
+NavGurukul voice (Hindi and Indian English), a Piper voice. Copyright 2026 NavGurukul.
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+Credit it as: NavGurukul voice. Please do not use it to make it look as if a person said something they did not say.
+
+Made with Piper (https://github.com/OHF-Voice/piper1-gpl), starting from its public "lj-med" voice, which was made from
+the public-domain LJ Speech recordings. The training speech is synthetic: one person's voice, with their consent, read
+new text through VoxCPM2 (Apache-2.0).
+
+The folder espeak-ng-data is not under CC BY-NC. It is from eSpeak NG (https://github.com/espeak-ng/espeak-ng),
+GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html), with a few sounds changed. The source of the changes, and
+the program that builds the folder from eSpeak NG's own source at Piper's commit cb32f9b, is voice/text_step.py in
+https://github.com/navgurukul/ai-dabba

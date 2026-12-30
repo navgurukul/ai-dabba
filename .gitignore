@@ -14,3 +14,12 @@ prompts-for-learning.md
 *.onnx
 *.gguf
 *.tzf
+packs/
+third_party/
+native/target/
+app/src/main/jniLibs/
+app/libs/
+client/libs/
+client/other.jks
+check-out/
+__pycache__/

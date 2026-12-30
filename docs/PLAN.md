@@ -1,4 +1,4 @@
-# Plan: Offline Models (working name)
+# Plan: AI Dabba
 
 Written 30 Dec 2026. Facts and links: [VENDORS.md](VENDORS.md) (other apps, Android, Play rules) and
 [CATALOGUE.md](CATALOGUE.md) (models, sizes, licences).
@@ -7,7 +7,7 @@ Written 30 Dec 2026. Facts and links: [VENDORS.md](VENDORS.md) (other apps, Andr
 
 An Android app that downloads small AI models once and lets every app on the phone use them, without internet. Models
 made by NavGurukul and by others, each under 100 MB. Version 1 speaks (NavGurukul's Hindi and English voice) and listens
-(TinyASR). Version 2 adds small language models. The app's name must fit all of them, so it is still open.
+(TinyASR). Version 2 adds small language models. The name, AI Dabba (Play title "AI Dabba: Offline AI Models"), was chosen on 30 Dec 2026 to fit all of them.
 
 **Who it's for.** (1) People whose phone reads Hindi badly or needs internet for voice typing. (2) App makers, our own
 apps first, who should not each ship a 57 MB voice. We are our own first customer.
@@ -44,7 +44,7 @@ cloning (never); any other engine; tablets' special layouts; iPhone.
 
 | Need | Way in | Catch |
 |---|---|---|
-| Read aloud | `TextToSpeech(ctx, listener, "org.navgurukul.models")`, or the phone's default engine | if we are missing Android quietly uses another engine, so check we are installed first |
+| Read aloud | `TextToSpeech(ctx, listener, "org.navgurukul.aidabba")`, or the phone's default engine | if we are missing Android quietly uses another engine, so check we are installed first |
 | Speech to text, simplest | `Intent(RECOGNIZE_SPEECH).setPackage(...)` | shows our screen; works because our app is in front and may use the microphone |
 | Speech to text inside the app's own screen | `SpeechRecognizer.createSpeechRecognizer(ctx, ComponentName)` with `EXTRA_AUDIO_SOURCE` | Android 13+; the app records |
 | The same, we open the microphone | as above without the extra | may get silence unless we are the phone's default recogniser: **to be tested on a phone** |
@@ -85,7 +85,12 @@ Power and Word Power is not blocked and not changed.
 - **What other apps send is not trusted.** Text is capped at Android's own limit (4,000 letters), sound at 60 s, one
   listening session at a time, and only 16-bit mono sound at 8 to 48 kHz is accepted; anything else gets the standard
   error at once. `tokens.txt` is checked before the engine sees it, since a bad line ends the process.
-- **No QUERY_ALL_PACKAGES.** Two similar apps ask for it and Play restricts it. We test without it first.
+- **No QUERY_ALL_PACKAGES.** Two similar apps ask for it and Play restricts it. The first emulator run showed why they do:
+  before a recogniser may answer, Android checks the microphone permission of the calling app **and of ours**, also when
+  the caller sends its own recording, and it can't check an app we aren't able to see. So the manifest says we may see
+  apps that have an icon (`<queries>` for `MAIN`/`LAUNCHER`, no permission needed), and the models page asks the person
+  for the microphone once a listening model is there. Until they allow it, other apps get
+  `ERROR_INSUFFICIENT_PERMISSIONS`.
 - **32-bit phones:** TinyASR's speed there is unknown. If it is too slow, listening is offered on 64-bit phones only and
   the page says so; speaking works on both.
 - **Lone words** go to the voice as they are; apps that want another voice for them choose it themselves.
@@ -107,6 +112,12 @@ Permissions: INTERNET, RECORD_AUDIO.
    end of 5 s of speech. Targets, not promises.
 3. Hindi words wrong on 40 FLEURS clips, the test Awaaz used, so the numbers compare.
 4. Play installs and reviews. No tracking inside the app.
+
+**Measured on 30 Dec 2026**, by the second app on GitHub's Android 14 emulator (x86-64, so not a phone's speed): the
+three packs downloaded and unpacked in 28 s; first sound of a sentence after 4.5 s with the voice not in memory and
+1.8 s with it (public-domain test voice); an 11.0 s English recording written down in 6.8 s and a 6.4 s Hindi one in
+3.6 s, every word right in both. That is one clip each: it shows that the way works, not how good the model is. Still to
+measure: a real cheap phone, 32-bit phones, the microphone, the NavGurukul voice.
 
 ## Licence and visibility
 
