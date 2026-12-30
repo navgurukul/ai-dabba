@@ -114,10 +114,11 @@ Permissions: INTERNET, RECORD_AUDIO.
 4. Play installs and reviews. No tracking inside the app.
 
 **Measured on 30 Dec 2026**, by the second app on GitHub's Android 14 emulator (x86-64, so not a phone's speed): the
-three packs downloaded and unpacked in 28 s; first sound of a sentence after 4.5 s with the voice not in memory and
-1.8 s with it (public-domain test voice); an 11.0 s English recording written down in 6.8 s and a 6.4 s Hindi one in
-3.6 s, every word right in both. That is one clip each: it shows that the way works, not how good the model is. Still to
-measure: a real cheap phone, 32-bit phones, the microphone, the NavGurukul voice.
+three packs downloaded and unpacked in 22 s; with the NavGurukul voice, first sound of a sentence after 2.7 s with the
+voice not in memory and 0.6 s with it; one English and one Hindi sentence it spoke were written down without a mistake by
+our own recogniser. An 11.0 s English recording was written down in 5.4 s and a 6.4 s Hindi one in 2.9 s, every word right
+in both. The engines took 300 MB of memory. One clip each shows that the way works, not how good the models are. Still
+to measure: a cheap phone, 32-bit phones, the microphone, and what listeners think of the voice.
 
 ## Licence and visibility
 
