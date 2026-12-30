@@ -3,7 +3,10 @@
 # and its Robo crawler taps through the app for a few minutes. A crash blocks the production release.
 # Free plan (Spark): about 5 real-phone runs a day, shared by all our apps. If that is used up, the run says so and the
 # release goes ahead: the build was already checked on internal testing and by the emulator/Robolectric tests.
-# Usage: tools/test_lab.sh <app.aab or app.apk>   Needs the FIREBASE_TEST_LAB secret in TEST_LAB_KEY.
+# Usage: tools/test_lab.sh <app.aab or app.apk>
+#        tools/test_lab.sh <second app.apk> <its tests.apk> <AI Dabba.apk>   the second app's tests (client/) instead of
+#        the crawler: the proof that another app can speak and listen through this one on a real phone.
+# Needs the FIREBASE_TEST_LAB secret in TEST_LAB_KEY.
 # Org rule (navgurukul app-playbook): every Play app runs this before production. Don't remove it.
 set -uo pipefail
 app="$1"
@@ -42,14 +45,21 @@ fi
 echo "Real-phone check on $device"
 
 out="${RUNNER_TEMP:-/tmp}/testlab.txt"
-gcloud firebase test android run --project "$project" --type robo --app "$app" --device "$device" \
-  --timeout 180s --num-flaky-test-attempts 0 --format=json 2>&1 | tee "$out"
+kind=(--type robo --timeout 180s)
+if [ $# -ge 3 ]; then kind=(--type instrumentation --test "$2" --additional-apks "$3" --timeout 20m); fi
+gcloud firebase test android run --project "$project" "${kind[@]}" --app "$app" --device "$device" \
+  --num-flaky-test-attempts 0 --format=json 2>&1 | tee "$out"
 rc=${PIPESTATUS[0]}
 {
   echo "### Real-phone check (Firebase Test Lab)"
   echo "Device: \`$device\`"
   grep -oE "https://console.firebase.google.com/[^ ]*" "$out" | head -1 | sed 's/^/Results: /'
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+if [ $# -ge 3 ]; then # what the tests measured, from the phone's log
+  bucket="$(grep -oE "storage/browser/[^] ]+" "$out" | head -1 | sed 's|storage/browser/||; s|/$||')"
+  gcloud storage cat "gs://$bucket/**/logcat" 2>/dev/null | grep -oE "AiDabbaCheck: .*" | sed 's/^AiDabbaCheck: /- /' |
+    tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" || echo "The phone's log could not be read."
+fi
 
 case "$rc" in
   0) echo "Real-phone check passed."; exit 0 ;;

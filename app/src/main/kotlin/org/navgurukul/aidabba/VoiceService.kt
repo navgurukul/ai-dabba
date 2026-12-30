@@ -41,7 +41,7 @@ class VoiceService : TextToSpeechService() {
 
     override fun onLoadLanguage(lang: String?, country: String?, variant: String?): Int {
         val result = onIsLanguageAvailable(lang, country, variant)
-        if (result >= TextToSpeech.LANG_AVAILABLE) models.find(Pack.SPEAK, tag(lang, country))?.let { language = it.language }
+        if (result >= TextToSpeech.LANG_AVAILABLE) models.find(Pack.SPEAK, tag(lang, country))?.let { language = it.language; engine.warm(it.pack) }
         return result
     }
 
@@ -67,7 +67,7 @@ class VoiceService : TextToSpeechService() {
 
     override fun onLoadVoice(name: String?): Int {
         if (onIsValidVoiceName(name) != TextToSpeech.SUCCESS) return TextToSpeech.ERROR
-        byName(name)?.let { language = it.second }
+        byName(name)?.let { language = it.second; engine.warm(it.first) }
         return TextToSpeech.SUCCESS
     }
 

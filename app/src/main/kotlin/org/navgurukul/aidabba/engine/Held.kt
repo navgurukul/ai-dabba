@@ -23,6 +23,9 @@ class Held<T : Any>(private val load: (Pack) -> T, private val free: (T) -> Unit
         }
     }
 
+    /** Gets the engine ready before it is asked for: opening one takes seconds on a cheap phone. */
+    fun warm(wanted: Pack) = timer.execute { use(wanted) {} }
+
     @Synchronized private fun release() {
         engine?.let(free)
         engine = null

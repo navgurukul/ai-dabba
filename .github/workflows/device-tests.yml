@@ -114,10 +114,15 @@ jobs:
         if: steps.native.outputs.cache-hit != 'true'
         run: tools/build_native.sh
 
-      - name: Build the debug app
-        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Build both apps, signed with different keys
+        run: |
+          keytool -genkeypair -keystore client/other.jks -storepass android -keypass android -alias other \
+            -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Another app"
+          ./gradlew --no-daemon :app:assembleCheck :client:assembleDebug :client:assembleDebugAndroidTest
       - uses: google-github-actions/setup-gcloud@v2
-      - name: Real-phone check on Firebase Test Lab
+      - name: Speak and listen from another app, on a real phone in Firebase Test Lab
         env:
           TEST_LAB_KEY: ${{ secrets.FIREBASE_TEST_LAB }}
-        run: bash tools/test_lab.sh app/build/outputs/apk/debug/app-debug.apk
+        run: >-
+          bash tools/test_lab.sh client/build/outputs/apk/debug/client-debug.apk
+          client/build/outputs/apk/androidTest/debug/client-debug-androidTest.apk app/build/outputs/apk/check/app-check.apk
