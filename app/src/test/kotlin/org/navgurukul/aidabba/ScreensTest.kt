@@ -64,7 +64,6 @@ class ModelStatesTest {
         val pack = models.of(Pack.LISTEN).first()
         val states = mutableStateOf<Map<String, PackState>>(emptyMap())
         screen.setContent { ModelsPage("en", Prefs(ctx), models, ModelStore.get(ctx), states.value) {} }
-        screen.mainClock.autoAdvance = false // the page looks again and again while something is on its way
         for ((state, words) in listOf(
             PackState.Downloading(41, false) to "Downloading: 41%",
             PackState.Downloading(41, true) to "Waiting for the internet",
@@ -75,8 +74,7 @@ class ModelStatesTest {
             PackState.Failed(PackState.Why.SPACE) to "There is not enough space on the phone.",
             PackState.Failed(PackState.Why.WRONG_FILE) to "The file came broken, so it was thrown away.",
         )) {
-            screen.runOnUiThread { states.value = mapOf(pack.id to state) }
-            screen.mainClock.advanceTimeBy(200)
+            screen.runOnIdle { states.value = mapOf(pack.id to state) }
             screen.onNodeWithText(words).assertExists()
         }
     }

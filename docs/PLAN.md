@@ -113,6 +113,12 @@ Permissions: INTERNET, RECORD_AUDIO.
 3. Hindi words wrong on 40 FLEURS clips, the test Awaaz used, so the numbers compare.
 4. Play installs and reviews. No tracking inside the app.
 
+**Measured on 30 Dec 2026**, by the second app on GitHub's Android 14 emulator (x86-64, so not a phone's speed): the
+three packs downloaded and unpacked in 28 s; first sound of a sentence after 4.5 s with the voice not in memory and
+1.8 s with it (public-domain test voice); an 11.0 s English recording written down in 6.8 s and a 6.4 s Hindi one in
+3.6 s, every word right in both. That is one clip each: it shows that the way works, not how good the model is. Still to
+measure: a real cheap phone, 32-bit phones, the microphone, the NavGurukul voice.
+
 ## Licence and visibility
 
 The Piper voices need espeak-ng, which is GPL-3.0-or-later and is linked into the engine. So this app must be offered
