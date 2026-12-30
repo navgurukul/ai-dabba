@@ -1,0 +1,34 @@
+{
+  "packs": [
+    {
+      "id": "navgurukul-hi-en", "version": 1, "kind": "speak", "published": false,
+      "name": {"en": "NavGurukul voice", "hi": "नवगुरुकुल की आवाज़"},
+      "about": {"en": "Reads Hindi and Indian English aloud.", "hi": "हिंदी और भारतीय अंग्रेज़ी पढ़कर सुनाती है।"},
+      "languages": ["hi-IN", "en-IN"],
+      "maker": "NavGurukul", "licence": "CC BY-NC 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/", "nonCommercial": true,
+      "url": "https://github.com/navgurukul/ai-dabba/releases/download/packs-1/navgurukul-hi-en-1.zip",
+      "bytes": 29862829, "unpacked": 33327166,
+      "sha256": "79dd642b4f39efd9d14a88daa45a42a2f80b059d7e1fe7c9ae9c6a4451a8bfa2"
+    },
+    {
+      "id": "tinyasr-hi-mr-ur", "version": 1, "kind": "listen",
+      "name": {"en": "Listening: Hindi, Marathi, Urdu", "hi": "सुनकर लिखना: हिंदी, मराठी, उर्दू"},
+      "about": {"en": "Writes down what you say.", "hi": "आप जो बोलते हैं, उसे लिखता है।"},
+      "languages": ["hi", "mr", "ur"],
+      "maker": "TinyASR", "licence": "Apache 2.0", "licenceUrl": "https://github.com/dkaraush/tinyasr/blob/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/LICENSE",
+      "url": "https://github.com/navgurukul/ai-dabba/releases/download/packs-1/tinyasr-hi-mr-ur-1.zip",
+      "bytes": 33765612, "unpacked": 45133493,
+      "sha256": "649a6373a38ba21b21ee6d0162afb88f50396ae2b73730d50caa63e0baf2b651"
+    },
+    {
+      "id": "tinyasr-en-es-it-pt", "version": 1, "kind": "listen",
+      "name": {"en": "Listening: English, Spanish, Italian, Portuguese", "hi": "सुनकर लिखना: अंग्रेज़ी, स्पेनिश, इतालवी, पुर्तगाली"},
+      "about": {"en": "Writes down what you say.", "hi": "आप जो बोलते हैं, उसे लिखता है।"},
+      "languages": ["en", "es", "it", "pt"],
+      "maker": "TinyASR", "licence": "Apache 2.0", "licenceUrl": "https://github.com/dkaraush/tinyasr/blob/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/LICENSE",
+      "url": "https://github.com/navgurukul/ai-dabba/releases/download/packs-1/tinyasr-en-es-it-pt-1.zip",
+      "bytes": 34126419, "unpacked": 39140381,
+      "sha256": "927bc7be60cc3818c10a7a84998a7c1626f77007349c033b2e7a3abbfe55981c"
+    }
+  ]
+}

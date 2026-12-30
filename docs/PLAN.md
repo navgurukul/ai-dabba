@@ -1,4 +1,4 @@
-# Plan: Offline Models (working name)
+# Plan: AI Dabba
 
 Written 30 Dec 2026. Facts and links: [VENDORS.md](VENDORS.md) (other apps, Android, Play rules) and
 [CATALOGUE.md](CATALOGUE.md) (models, sizes, licences).
@@ -7,7 +7,7 @@ Written 30 Dec 2026. Facts and links: [VENDORS.md](VENDORS.md) (other apps, Andr
 
 An Android app that downloads small AI models once and lets every app on the phone use them, without internet. Models
 made by NavGurukul and by others, each under 100 MB. Version 1 speaks (NavGurukul's Hindi and English voice) and listens
-(TinyASR). Version 2 adds small language models. The app's name must fit all of them, so it is still open.
+(TinyASR). Version 2 adds small language models. The name, AI Dabba (Play title "AI Dabba: Offline AI Models"), was chosen on 30 Dec 2026 to fit all of them.
 
 **Who it's for.** (1) People whose phone reads Hindi badly or needs internet for voice typing. (2) App makers, our own
 apps first, who should not each ship a 57 MB voice. We are our own first customer.
@@ -44,7 +44,7 @@ cloning (never); any other engine; tablets' special layouts; iPhone.
 
 | Need | Way in | Catch |
 |---|---|---|
-| Read aloud | `TextToSpeech(ctx, listener, "org.navgurukul.models")`, or the phone's default engine | if we are missing Android quietly uses another engine, so check we are installed first |
+| Read aloud | `TextToSpeech(ctx, listener, "org.navgurukul.aidabba")`, or the phone's default engine | if we are missing Android quietly uses another engine, so check we are installed first |
 | Speech to text, simplest | `Intent(RECOGNIZE_SPEECH).setPackage(...)` | shows our screen; works because our app is in front and may use the microphone |
 | Speech to text inside the app's own screen | `SpeechRecognizer.createSpeechRecognizer(ctx, ComponentName)` with `EXTRA_AUDIO_SOURCE` | Android 13+; the app records |
 | The same, we open the microphone | as above without the extra | may get silence unless we are the phone's default recogniser: **to be tested on a phone** |

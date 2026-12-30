@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">एआई डब्बा</string>
+    <string name="read_aloud">पढ़कर सुनाओ</string>
+    <string name="speak">बोलकर लिखें</string>
+</resources>

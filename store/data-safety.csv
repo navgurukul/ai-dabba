@@ -1,7 +1,8 @@
 question,answer
-Does your app collect or share any of the required user data types?,No
+Does your app collect or share any of the required user data types?,No (sound and text are handled on the phone and not sent anywhere)
 Is all of the user data collected by your app encrypted in transit?,Not applicable (no data collected)
-Do you provide a way for users to request that their data is deleted?,Not applicable (no data collected; uninstalling the app removes progress saved on the phone)
+Do you provide a way for users to request that their data is deleted?,Not applicable (no data collected; uninstalling the app removes everything it saved on the phone)
 Ads,The app contains no ads
-Internet permission,None (the app has no internet access)
-Third-party SDKs,None
+Internet permission,Used only to download a model the person chose
+Microphone permission,Used only to write down speech on the phone; the sound is not saved or sent
+Third-party SDKs,None that collect data (sherpa-onnx and TinyASR run on the phone)

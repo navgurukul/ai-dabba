@@ -1,4 +1,4 @@
-"""Publish Offline Models to a Google Play track with the Play Developer API (used by .github/workflows/play-internal.yml).
+"""Publish AI Dabba to a Google Play track with the Play Developer API (used by .github/workflows/play-internal.yml).
 
   python -I tools/play_release.py next-version-code
       Prints one more than the highest version code Play has seen on any track, so every build can be uploaded.
@@ -10,7 +10,7 @@
       Prints the commit of the track's live release (from its name), so release notes cover everything since then.
 
 The service account key (JSON) comes from the PLAY_SERVICE_ACCOUNT environment variable. The account needs
-"Release apps to testing tracks" and "Release to production" for Offline Models in Play Console (Users and permissions). Setup: store/play-ci.md.
+"Release apps to testing tracks" and "Release to production" for AI Dabba in Play Console (Users and permissions). Setup: store/play-ci.md.
 """
 import argparse
 import json
@@ -21,7 +21,7 @@ import sys
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
-PACKAGE = "org.navgurukul.models"
+PACKAGE = "org.navgurukul.aidabba"
 API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}"
 UPLOAD = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PACKAGE}"
 MAX_NOTES = 500  # Play's limit per language

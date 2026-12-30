@@ -1,3 +1,3 @@
 # What is new, for users (Play shows this; at most 500 characters). Update it in the same push as an app change.
 # Lines starting with # are ignored.
-The first version.
+The first version. Download a model once, and the apps on your phone can listen to you without internet. You can also speak here and copy what was written.
