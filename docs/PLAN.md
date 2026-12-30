@@ -85,7 +85,12 @@ Power and Word Power is not blocked and not changed.
 - **What other apps send is not trusted.** Text is capped at Android's own limit (4,000 letters), sound at 60 s, one
   listening session at a time, and only 16-bit mono sound at 8 to 48 kHz is accepted; anything else gets the standard
   error at once. `tokens.txt` is checked before the engine sees it, since a bad line ends the process.
-- **No QUERY_ALL_PACKAGES.** Two similar apps ask for it and Play restricts it. We test without it first.
+- **No QUERY_ALL_PACKAGES.** Two similar apps ask for it and Play restricts it. The first emulator run showed why they do:
+  before a recogniser may answer, Android checks the microphone permission of the calling app **and of ours**, also when
+  the caller sends its own recording, and it can't check an app we aren't able to see. So the manifest says we may see
+  apps that have an icon (`<queries>` for `MAIN`/`LAUNCHER`, no permission needed), and the models page asks the person
+  for the microphone once a listening model is there. Until they allow it, other apps get
+  `ERROR_INSUFFICIENT_PERMISSIONS`.
 - **32-bit phones:** TinyASR's speed there is unknown. If it is too slow, listening is offered on 64-bit phones only and
   the page says so; speaking works on both.
 - **Lone words** go to the voice as they are; apps that want another voice for them choose it themselves.

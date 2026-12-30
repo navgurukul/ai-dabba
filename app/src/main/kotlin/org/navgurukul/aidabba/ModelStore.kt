@@ -127,7 +127,7 @@ class ModelStore private constructor(private val ctx: Context) {
                     ModelFiles.Result.NO_SPACE_OR_IO -> PackState.Why.SPACE
                 })
                 unpacking.remove(p.id)
-                if (result == ModelFiles.Result.OK) { letGo(); voicesChanged(p) }
+                if (result == ModelFiles.Result.OK) voicesChanged(p)
                 refresh()
             }
         }

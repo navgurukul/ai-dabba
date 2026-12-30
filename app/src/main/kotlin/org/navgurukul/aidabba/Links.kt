@@ -27,6 +27,9 @@ object Links {
             .putExtra(Intent.EXTRA_TEXT, "\n\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, $version"))
     }
 
+    /** This app's page in the phone's settings, for a person who once refused the microphone. */
+    fun ownSettings(ctx: Context) = open(ctx, Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+
     /** The phone's own page for choosing a voice. */
     fun voiceSettings(ctx: Context) = open(ctx, Intent("com.android.settings.TTS_SETTINGS")) ||
         open(ctx, Intent(android.provider.Settings.ACTION_SETTINGS))

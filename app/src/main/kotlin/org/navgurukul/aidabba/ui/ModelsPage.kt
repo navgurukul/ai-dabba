@@ -33,6 +33,7 @@ fun ModelsPage(lang: String, prefs: Prefs, models: Models, store: ModelStore, st
     Scroll {
         T(tr(lang, "Download a model once. Then every app on this phone can speak and listen with it, without internet.",
             "मॉडल एक बार डाउनलोड करें। फिर इस फ़ोन का हर ऐप बिना इंटरनेट के उससे बोल और सुन सकता है।"), sans(16.sp))
+        if (models.of(Pack.LISTEN).any { states[it.id] == PackState.Ready }) MicrophoneCard(lang)
         RatingCard(lang, prefs)
         for (pack in models.packs) PackCard(lang, pack, states[pack.id] ?: PackState.Absent, store) { onTry(pack.kind == Pack.SPEAK) }
         Card {
@@ -88,6 +89,20 @@ private fun PackCard(lang: String, pack: Pack, state: PackState, store: ModelSto
                 }
             }
         }
+    }
+}
+
+/** Android lets this app listen for other apps only after the person has allowed it the microphone. */
+@Composable
+private fun MicrophoneCard(lang: String) {
+    val ctx = LocalContext.current
+    var allowed by remember { mutableStateOf(mayRecord(ctx)) }
+    val ask = rememberWithMicrophone { Links.ownSettings(ctx) }
+    if (allowed) return
+    Card(Ella.sunWash) {
+        T(tr(lang, "One more step: allow the microphone. Without it, Android does not let other apps listen through this app.",
+            "एक कदम और: माइक की अनुमति दें। इसके बिना Android दूसरे ऐप को इस ऐप से सुनने नहीं देता।"), sans(17.sp))
+        QuietButton(tr(lang, "Allow the microphone", "माइक की अनुमति दें"), { ask { allowed = true } }, selected = true)
     }
 }
 

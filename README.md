@@ -28,7 +28,8 @@ SpeechRecognizer.createSpeechRecognizer(context, listener).startListening(
 
 Or let the person speak on our screen: `Intent(RECOGNIZE_SPEECH).setPackage("org.navgurukul.aidabba")`. Your manifest
 needs the `<queries>` in [client/src/main/AndroidManifest.xml](client/src/main/AndroidManifest.xml); the tests beside it
-show every call. Android 11 and later may give a recogniser that isn't the phone's own no sound from the microphone, so
+show every call. The person must have allowed AI Dabba the microphone once (its models page asks), or you get
+`ERROR_INSUFFICIENT_PERMISSIONS`. Android 11 and later may give a recogniser that isn't the phone's own no sound from the microphone, so
 send the sound yourself.
 
 ## Read more

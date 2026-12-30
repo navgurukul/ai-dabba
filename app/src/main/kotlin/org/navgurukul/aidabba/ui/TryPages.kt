@@ -79,6 +79,8 @@ internal fun errorWords(lang: String, error: Int) = when (error) {
     else -> tr(lang, "Listening did not work. Please try again.", "सुनना नहीं हो पाया। फिर कोशिश करें।")
 }
 
+internal fun mayRecord(ctx: Context) = ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
 /** Runs its argument once the microphone is allowed; [onRefused] when it isn't. */
 @Composable
 internal fun rememberWithMicrophone(onRefused: () -> Unit): (() -> Unit) -> Unit {
@@ -86,7 +88,7 @@ internal fun rememberWithMicrophone(onRefused: () -> Unit): (() -> Unit) -> Unit
     var then by remember { mutableStateOf<(() -> Unit)?>(null) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) then?.invoke() else onRefused() }
     return { action ->
-        if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) action()
+        if (mayRecord(ctx)) action()
         else { then = action; ask.launch(Manifest.permission.RECORD_AUDIO) }
     }
 }

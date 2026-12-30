@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
@@ -77,7 +78,7 @@ class AnyAppTest {
             assertTrue("3 models in 8 minutes, got $ready", SystemClock.elapsedRealtime() - start < 480_000)
             val seen = HashSet<String>()
             toTop()
-            for (page in 0..5) {
+            for (page in 0..5) try {
                 device.findObjects(By.pkg(APP).textStartsWith("Download ")).firstOrNull { it.text.endsWith("MB") }?.click()
                 device.waitForIdle()
                 // Every card has its own title: the nearest one above a "Remove" is the model that is here.
@@ -87,12 +88,19 @@ class AnyAppTest {
                         .maxByOrNull { it.visibleBounds.top }?.let { seen += it.text }
                 }
                 scroll(Direction.DOWN)
+            } catch (_: StaleObjectException) { // the page changes while a download runs: look again
             }
             ready = seen.size
         }
         toTop()
         picture("2-models-ready")
         say("3 models downloaded, checked and unpacked in ${(SystemClock.elapsedRealtime() - start) / 1000} s")
+
+        // Android itself refuses until the person has allowed AI Dabba the microphone, also for a recording.
+        assertEquals(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, listen("en-US", clip("en.wav")).error)
+        device.wait(Until.findObject(By.pkg(APP).text("Allow the microphone")), 5_000).click()
+        device.wait(Until.findObject(By.textStartsWith("While using")), 20_000).click()
+        assertTrue(device.wait(Until.gone(By.pkg(APP).text("Allow the microphone")), 10_000))
     }
 
     private fun scroll(d: Direction) {
@@ -188,9 +196,6 @@ class AnyAppTest {
         val speech = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).setPackage(APP).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
         assertNotNull(speech.resolveActivity(ctx.packageManager))
         ctx.startActivity(speech.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        val allow = device.wait(Until.findObject(By.textStartsWith("While using")), 20_000)
-        assertNotNull("asks for the microphone first", allow)
-        allow.click()
         assertTrue("listens", device.wait(Until.hasObject(By.pkg(APP).text("Done")), 20_000))
         picture("4-speech-screen")
         device.findObject(By.pkg(APP).text("Done"))?.click()
@@ -270,7 +275,7 @@ class AnyAppTest {
                 fun words(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 override fun onResults(b: Bundle?) { text = words(b); done.countDown() }
                 override fun onPartialResults(b: Bundle?) { partials++ }
-                override fun onError(e: Int) { error = e; done.countDown() }
+                override fun onError(e: Int) { if (done.count > 0) error = e; done.countDown() } // the first answer counts
                 override fun onReadyForSpeech(b: Bundle?) = Unit
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(v: Float) = Unit

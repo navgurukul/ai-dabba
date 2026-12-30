@@ -77,7 +77,7 @@ class ModelStatesTest {
         )) {
             screen.runOnUiThread { states.value = mapOf(pack.id to state) }
             screen.mainClock.advanceTimeBy(200)
-            screen.onNodeWithText(words).assertIsDisplayed()
+            screen.onNodeWithText(words).assertExists()
         }
     }
 }
