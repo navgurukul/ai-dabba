@@ -1,5 +1,6 @@
 package org.navgurukul.aidabba.client
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -97,6 +98,8 @@ class AnyAppTest {
         say("3 models downloaded, checked and unpacked in ${(SystemClock.elapsedRealtime() - start) / 1000} s")
 
         // Android itself refuses until the person has allowed AI Dabba the microphone, also for a recording.
+        // Firebase Test Lab gives every app the microphone when it installs it: nothing to ask there.
+        if (ctx.packageManager.checkPermission(Manifest.permission.RECORD_AUDIO, APP) == PackageManager.PERMISSION_GRANTED) return
         assertEquals(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, listen("en-US", clip("en.wav")).error)
         device.wait(Until.findObject(By.pkg(APP).text("Allow the microphone")), 5_000).click()
         device.wait(Until.findObject(By.textStartsWith("While using")), 20_000).click()
@@ -156,6 +159,13 @@ class AnyAppTest {
                 assertTrue("$language: ${heard.text}", share >= 0.7)
                 assertTrue("partial results", heard.partials > 0)
             }
+        }
+        // As a person speaks: the sound comes no faster than it is spoken.
+        for ((file, language) in listOf("en.wav" to "en-US", "hi.wav" to "hi-IN")) {
+            val sound = clip(file)
+            val live = listen(language, sound, live = true)
+            say("$language, live: the text was ready %.1f s after the last word".format(live.millis / 1000.0 - sound.seconds()))
+            assertEquals(null, live.error)
         }
         // The same words when the caller records at another rate.
         val at44 = listen("en", clip("en.wav").at(44_100))
@@ -268,7 +278,7 @@ class AnyAppTest {
 
     private fun clip(name: String) = Wav.read(inst.context.assets.open(name).use { it.readBytes() })
 
-    private fun listen(language: String, sound: Wav, rate: Int = sound.rate, channels: Int = 1, encoding: Int = AudioFormat.ENCODING_PCM_16BIT, again: Boolean = false): Heard {
+    private fun listen(language: String, sound: Wav, rate: Int = sound.rate, channels: Int = 1, encoding: Int = AudioFormat.ENCODING_PCM_16BIT, again: Boolean = false, live: Boolean = false): Heard {
         val pipes = ArrayList<ParcelFileDescriptor>()
         val done = CountDownLatch(1)
         var text = ""
@@ -287,7 +297,14 @@ class AnyAppTest {
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, channels)
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, encoding))
             pipes += read
-            thread { try { ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(sound.bytes()) } } catch (_: IOException) {} }
+            thread { try { ParcelFileDescriptor.AutoCloseOutputStream(write).use { out ->
+                val bytes = sound.bytes()
+                val step = if (live) sound.rate / 10 * 2 else bytes.size.coerceAtLeast(1)
+                for (from in bytes.indices step step) {
+                    if (live) SystemClock.sleep((from / 2 * 1000L / sound.rate - (SystemClock.elapsedRealtime() - start)).coerceAtLeast(0))
+                    out.write(bytes, from, minOf(step, bytes.size - from))
+                }
+            } } catch (_: IOException) {} }
         }
         inst.runOnMainSync {
             r = SpeechRecognizer.createSpeechRecognizer(ctx, listener)

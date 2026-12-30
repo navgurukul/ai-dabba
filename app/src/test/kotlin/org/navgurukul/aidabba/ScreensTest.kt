@@ -33,7 +33,7 @@ class ScreensTest {
     @Test fun nothingIsDownloadedUntilThePersonTaps() {
         ActivityScenario.launch(MainActivity::class.java).use {
             screen.onNodeWithText("NavGurukul voice").assertIsDisplayed()
-            screen.onNodeWithText("Download 30 MB").assertIsDisplayed()
+            screen.onNodeWithText("Download 38 MB").assertIsDisplayed()
             assertEquals(0, shadowOf(ctx.getSystemService(DownloadManager::class.java)).requestCount)
             screen.onNodeWithText("Listen").performClick()
             screen.onNodeWithText("To hear text, download a voice first.").assertIsDisplayed()

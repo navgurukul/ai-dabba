@@ -7,7 +7,7 @@ at the source on 30 Dec 2026. "Not measured" means nobody has timed it on a phon
 
 | Id | What | Languages | Download | Licence | Speed |
 |---|---|---|---|---|---|
-| `tts-navgurukul-hi-en` | NavGurukul voice (Piper) | Hindi, Indian English, mixed | 32 MB + 1 MB pronunciation data | CC BY-NC 4.0: free to use with credit, not in commercial work | not measured here |
+| `tts-navgurukul-hi-en` | NavGurukul voice (Piper) | Hindi, Indian English, mixed | 38 MB (64 MB on the phone, so that it opens faster) | CC BY-NC 4.0: free to use with credit, not in commercial work | not measured here |
 | `stt-tinyasr-hi-mr-ur` | TinyASR | Hindi, Marathi, Urdu | 31.8 MB | Apache-2.0 | see below |
 | `stt-tinyasr-en-es-it-pt` | TinyASR | English, Spanish, Italian, Portuguese | 32.2 MB | Apache-2.0 | see below |
 | `vad-silero` | Voice activity; comes with any TinyASR pack | any | 1.9 MB | MIT | |

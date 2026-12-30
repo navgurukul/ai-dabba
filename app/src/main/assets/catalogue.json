@@ -1,14 +1,14 @@
 {
   "packs": [
     {
-      "id": "navgurukul-hi-en", "version": 1, "kind": "speak",
+      "id": "navgurukul-hi-en", "version": 2, "kind": "speak",
       "name": {"en": "NavGurukul voice", "hi": "नवगुरुकुल की आवाज़"},
       "about": {"en": "Reads Hindi and Indian English aloud.", "hi": "हिंदी और भारतीय अंग्रेज़ी पढ़कर सुनाती है।"},
       "languages": ["hi-IN", "en-IN"],
       "maker": "NavGurukul", "licence": "CC BY-NC 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/", "nonCommercial": true,
-      "url": "https://github.com/navgurukul/ai-dabba/releases/download/packs-1/navgurukul-hi-en-1.zip",
-      "bytes": 29863123, "unpacked": 33327741,
-      "sha256": "115c04d0fa561baa78edada35710a520b58cfb0c3fb12da9933ea4e48aa246b2"
+      "url": "https://github.com/navgurukul/ai-dabba/releases/download/packs-1/navgurukul-hi-en-2.zip",
+      "bytes": 38036688, "unpacked": 64015545,
+      "sha256": "768c4854be19bbc7b833781d12bb2a8d63ea4a9618e1c8204fa1c777442999b7"
     },
     {
       "id": "tinyasr-hi-mr-ur", "version": 1, "kind": "listen",
