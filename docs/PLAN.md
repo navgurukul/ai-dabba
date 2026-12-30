@@ -113,12 +113,18 @@ Permissions: INTERNET, RECORD_AUDIO.
 3. Hindi words wrong on 40 FLEURS clips, the test Awaaz used, so the numbers compare.
 4. Play installs and reviews. No tracking inside the app.
 
-**Measured on 30 Dec 2026**, by the second app on GitHub's Android 14 emulator (x86-64, so not a phone's speed): the
-three packs downloaded and unpacked in 22 s; with the NavGurukul voice, first sound of a sentence after 2.7 s with the
-voice not in memory and 0.6 s with it; one English and one Hindi sentence it spoke were written down without a mistake by
-our own recogniser. An 11.0 s English recording was written down in 5.4 s and a 6.4 s Hindi one in 2.9 s, every word right
-in both. The engines took 300 MB of memory. One clip each shows that the way works, not how good the models are. Still
-to measure: a cheap phone, 32-bit phones, the microphone, and what listeners think of the voice.
+**Measured on 30 Dec 2026** by the second app (`client/`), 9 of 9 tests passed on both:
+
+| | Galaxy A04s, a cheap phone (Android 14, Firebase Test Lab) | GitHub's emulator |
+|---|---|---|
+| First sound of a sentence, voice not in memory | 8.4 s (11.4 s before the voice was saved ready to open) | 1.9 s |
+| First sound, voice in memory | 2.3 s | 0.6 s |
+| Text ready after the end of live sound, English and Hindi | 2.7 s and 3.4 s | 0.1 s and 0.4 s |
+| Memory of the engines | 96 to 280 MB | 290 MB |
+
+Every word was right in one English and one Hindi recording, and our recogniser understood one sentence of the voice in
+each language. That shows that the way works, not how good the models are. On the cheap phone both targets are missed.
+Still to measure: 32-bit phones, a person at the microphone, and what listeners think of the voice.
 
 ## Licence and visibility
 
