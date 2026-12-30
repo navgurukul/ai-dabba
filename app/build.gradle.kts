@@ -45,8 +45,7 @@ android {
         }
         debug { ndk { abiFilters += "x86_64" } }
         // The release build as the emulator in CI runs it (device-tests.yml): shrunk the same way, but signed with the
-        // debug key, for the emulator's processor too, and with a public test voice from the same computer
-        // (tools/ci_test_voice.sh writes src/check/assets/catalogue.json).
+        // debug key and for the emulator's processor too.
         create("check") {
             initWith(getByName("release"))
             matchingFallbacks += "release"

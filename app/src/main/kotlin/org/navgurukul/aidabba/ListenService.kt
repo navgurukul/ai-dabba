@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.RemoteException
+import android.os.SystemClock
 import android.speech.RecognitionService
 import android.speech.RecognitionSupport
 import android.speech.RecognizerIntent
@@ -51,11 +52,15 @@ class ListenService : RecognitionService() {
             } catch (_: RemoteException) { // the calling app is gone
             } catch (e: Exception) {
                 Log.e(TAG, "Could not listen", e)
+                over()
                 tell { callback.error(if (e is IOException) SpeechRecognizer.ERROR_AUDIO else SpeechRecognizer.ERROR_SERVER) }
             } finally {
-                synchronized(this@ListenService) { if (job === this) job = null }
+                over()
             }
         }
+
+        /** Lets the next caller in. Before the last answer goes out: many apps start again as soon as they have it. */
+        private fun over() = synchronized(this@ListenService) { if (job === this) job = null }
 
         private fun listen(s: ListenEngine.Session) {
             callback.readyForSpeech(Bundle())
@@ -64,9 +69,11 @@ class ListenService : RecognitionService() {
             val buf = ByteArray(sound.rate / 10 * 2) // a tenth of a second
             var left = sound.rate * 2L * MAX_SECONDS
             var before = ""
-            while (!stop && !cancel && left > 0) {
+            val end = SystemClock.elapsedRealtime() + 2 * MAX_SECONDS * 1000L // for a caller that sends sound very slowly
+            while (!stop && !cancel && left > 0 && SystemClock.elapsedRealtime() < end) {
                 val n = sound.read(buf)
                 if (n < 0) break
+                if (n == 0) continue
                 left -= n
                 val x = reader.floats(buf, n)
                 callback.rmsChanged(20 * log10(Pcm.level(x).coerceAtLeast(1e-4f)) + 60)
@@ -86,6 +93,7 @@ class ListenService : RecognitionService() {
             s.finish()
             if (cancel) return
             val text = s.heard.text
+            over()
             if (text.isEmpty()) callback.error(SpeechRecognizer.ERROR_NO_MATCH) else callback.results(result(text))
         }
 
@@ -96,7 +104,14 @@ class ListenService : RecognitionService() {
 
     private var job: Job? = null
 
-    override fun onStartListening(intent: Intent, callback: Callback) {
+    override fun onStartListening(intent: Intent, callback: Callback) = try {
+        start(intent, callback)
+    } catch (e: RuntimeException) { // extras of the wrong kind must not end the process for the other apps
+        Log.e(TAG, "A call that can't be read", e)
+        tell { callback.error(SpeechRecognizer.ERROR_CLIENT) }
+    }
+
+    private fun start(intent: Intent, callback: Callback) {
         val wanted = intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE)?.takeIf { it.isNotBlank() } ?: Locale.getDefault().toLanguageTag()
         val found = Models.get(this).find(Pack.LISTEN, wanted)?.takeIf { it.pack.published }
         @Suppress("DEPRECATION")
@@ -121,7 +136,7 @@ class ListenService : RecognitionService() {
 
     override fun onStopListening(callback: Callback) { synchronized(this) { job?.stop = true } }
 
-    override fun onCancel(callback: Callback) { synchronized(this) { job?.cancel = true } }
+    override fun onCancel(callback: Callback) { synchronized(this) { job?.cancel = true; job = null } }
 
     override fun onDestroy() {
         synchronized(this) { job?.cancel = true }
@@ -162,22 +177,25 @@ class ListenService : RecognitionService() {
         }
         val record = builder.build()
         if (record.state != AudioRecord.STATE_INITIALIZED) { record.release(); return null }
-        record.startRecording()
+        try { record.startRecording() } catch (e: RuntimeException) { record.release(); throw e }
         return Microphone(record)
     }
 
     private interface Sound : AutoCloseable {
         val rate: Int
-        /** How many bytes were read, or -1 at the end. */
+        /** How many bytes were read: 0 when there are none yet, -1 at the end. */
         fun read(buf: ByteArray): Int
         override fun close()
     }
 
     private class Pipe(private val pipe: ParcelFileDescriptor, override val rate: Int) : Sound {
+        private var empty = 0
+
         /** An app that stops sending without closing its end counts as finished after a few seconds. */
         override fun read(buf: ByteArray): Int {
             val ready = StructPollfd().apply { fd = pipe.fileDescriptor; events = OsConstants.POLLIN.toShort() }
-            if (Os.poll(arrayOf(ready), PIPE_WAIT_MS) == 0) return -1
+            if (Os.poll(arrayOf(ready), PIPE_LOOK_MS) == 0) return if (++empty * PIPE_LOOK_MS >= PIPE_WAIT_MS) -1 else 0
+            empty = 0
             return Os.read(pipe.fileDescriptor, buf, 0, buf.size).let { if (it == 0) -1 else it }
         }
         override fun close() = pipe.close()
@@ -190,8 +208,7 @@ class ListenService : RecognitionService() {
         override fun close() {
             if (!open) return
             open = false
-            record.stop()
-            record.release()
+            try { record.stop() } finally { record.release() }
         }
     }
 
@@ -206,6 +223,7 @@ class ListenService : RecognitionService() {
         private const val MAX_SECONDS = 60
         private const val QUIET_SECONDS = 8
         private const val PIPE_WAIT_MS = 5_000
+        private const val PIPE_LOOK_MS = 200
         /** True: stop at the first long pause, also in sound the caller sends. For apps that send live sound. */
         const val EXTRA_STOP_AT_PAUSE = "org.navgurukul.aidabba.extra.STOP_AT_PAUSE"
         @Volatile private var engine: Held<ListenEngine>? = null

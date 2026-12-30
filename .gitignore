@@ -20,6 +20,5 @@ native/target/
 app/src/main/jniLibs/
 app/libs/
 client/libs/
-app/src/check/assets/
 client/other.jks
 check-out/

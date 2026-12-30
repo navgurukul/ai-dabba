@@ -10,6 +10,9 @@ import android.os.Build
 object Links {
     private const val PLAY = "https://play.google.com/store/apps/details?id=org.navgurukul.aidabba"
 
+    /** The app is GPL-3.0: whoever has it can get its source here. */
+    const val SOURCE = "https://github.com/navgurukul/ai-dabba"
+
     fun open(ctx: Context, intent: Intent): Boolean = try {
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true

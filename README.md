@@ -42,3 +42,5 @@ send the sound yourself.
 | [docs/REVIEW.md](docs/REVIEW.md) | the plan reviews |
 
 Code: [GPL-3.0](LICENSE). Each model has its own licence, listed in the catalogue.
+The NavGurukul voice's `espeak-ng-data` is eSpeak NG's with a few sounds changed (GPL-3.0-or-later): the source is
+[voice/text_step.py](voice/text_step.py).

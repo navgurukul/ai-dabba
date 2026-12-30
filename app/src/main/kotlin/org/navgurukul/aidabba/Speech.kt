@@ -14,14 +14,17 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Log
+import org.navgurukul.aidabba.core.Pack
+import org.navgurukul.aidabba.core.Sentences
 import java.io.IOException
-import java.util.Locale
 import kotlin.concurrent.thread
 
 // The app's own screens use its voices and listeners the way any other app does.
 
 /** Reads text aloud with this app's voice. [onChange] gets true when it starts and false when it ends. */
 class Reader(ctx: Context, private val onChange: (Boolean) -> Unit) {
+    private val models = Models.get(ctx)
     private var waiting: String? = null
     private var ready = false
     @Volatile private var turn = 0 // what was stopped for a newer text must not look like its end
@@ -45,9 +48,13 @@ class Reader(ctx: Context, private val onChange: (Boolean) -> Unit) {
         turn++
         onChange(true)
         if (!ready) { waiting = text; return }
-        tts.language = Locale.forLanguageTag(languageOf(text))
+        // By name, not by language: Android may have given us another engine, and that one could send the text away.
+        val ours = tts.voices.orEmpty().filter { v -> models.of(Pack.SPEAK).any { v.name.startsWith(it.id + ":") && models.installed(it) } }
+        val wanted = languageOf(text)
+        val voice = ours.firstOrNull { it.locale.toLanguageTag() == wanted } ?: ours.firstOrNull { it.locale.language == wanted.take(2) }
+        val pieces = Sentences.split(text) // Android refuses one very long text
+        if (voice == null || pieces.isEmpty() || tts.setVoice(voice) != TextToSpeech.SUCCESS) return onChange(false)
         tts.stop()
-        val pieces = text.chunked(TextToSpeech.getMaxSpeechInputLength())
         pieces.forEachIndexed { i, piece ->
             val sent = tts.speak(piece, TextToSpeech.QUEUE_ADD, null, if (i == pieces.lastIndex) "$turn last" else "$turn more")
             if (sent != TextToSpeech.SUCCESS) return onChange(false)
@@ -95,9 +102,10 @@ class Hearing(private val ctx: Context, private val onText: (String) -> Unit, pr
     @SuppressLint("MissingPermission")
     private fun record(to: ParcelFileDescriptor) = thread(name = "record") {
         ParcelFileDescriptor.AutoCloseOutputStream(to).use { out ->
+            var mic: AudioRecord? = null
             val size = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), RATE)
-            val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size)
             try {
+                mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size)
                 if (mic.state != AudioRecord.STATE_INITIALIZED) return@use // the recogniser sees the end and says so
                 mic.startRecording()
                 val buf = ByteArray(RATE / 10 * 2)
@@ -107,8 +115,10 @@ class Hearing(private val ctx: Context, private val onText: (String) -> Unit, pr
                     out.write(buf, 0, n)
                 }
             } catch (_: IOException) { // the recogniser has heard enough and closed its end
+            } catch (e: RuntimeException) { // no microphone after all: the recogniser sees the end and says so
+                Log.e("Hearing", "Could not record", e)
             } finally {
-                mic.release()
+                mic?.release()
             }
         }
     }

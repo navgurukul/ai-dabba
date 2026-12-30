@@ -62,8 +62,8 @@ class AnyAppTest {
     @Test fun a2_aMissingModelIsSaidInTheStandardWay() {
         assertEquals(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, listen("hi-IN", clip("hi.wav")).error)
         withVoice { tts ->
-            assertEquals(TextToSpeech.LANG_MISSING_DATA, tts.isLanguageAvailable(Locale.US))
-            assertEquals("not published yet", TextToSpeech.LANG_NOT_SUPPORTED, tts.isLanguageAvailable(Locale("hi", "IN")))
+            assertEquals(TextToSpeech.LANG_MISSING_DATA, tts.isLanguageAvailable(Locale("hi", "IN")))
+            assertEquals(TextToSpeech.LANG_NOT_SUPPORTED, tts.isLanguageAvailable(Locale("ta", "IN")))
         }
     }
 
@@ -113,10 +113,10 @@ class AnyAppTest {
     private fun toTop() = repeat(6) { scroll(Direction.UP) }
 
     @Test fun c_ourVoiceSpeaksForAnotherApp() = withVoice { tts ->
-        assertEquals(TextToSpeech.LANG_COUNTRY_AVAILABLE, tts.isLanguageAvailable(Locale.US))
-        assertEquals(TextToSpeech.LANG_AVAILABLE, tts.isLanguageAvailable(Locale("en", "IN")))
+        assertEquals(TextToSpeech.LANG_COUNTRY_AVAILABLE, tts.isLanguageAvailable(Locale("en", "IN")))
+        assertEquals(TextToSpeech.LANG_AVAILABLE, tts.isLanguageAvailable(Locale.US))
         assertEquals(TextToSpeech.LANG_NOT_SUPPORTED, tts.isLanguageAvailable(Locale("ta", "IN")))
-        assertTrue(tts.voices.any { it.name == "test-voice-en:en-US" })
+        assertTrue(tts.voices.any { it.name == "navgurukul-hi-en:hi-IN" })
         assertTrue(tts.setLanguage(Locale.US) >= TextToSpeech.LANG_AVAILABLE)
         val cold = spoken(tts, SENTENCE, "cold")
         val warm = spoken(tts, SENTENCE, "warm")
@@ -128,6 +128,10 @@ class AnyAppTest {
         val heard = listen("en-US", sound)
         say("the voice, heard by the recogniser: \"${heard.text}\"")
         assertTrue("understood: ${heard.text}", share(SENTENCE, heard.text) >= 0.7)
+        assertTrue(tts.setLanguage(Locale("hi", "IN")) >= TextToSpeech.LANG_AVAILABLE)
+        val hindi = listen("hi-IN", Wav.read(spoken(tts, HINDI, "hindi").file.readBytes()))
+        say("the voice in Hindi, heard by the recogniser: \"${hindi.text}\"")
+        assertTrue("understood: ${hindi.text}", share(HINDI, hindi.text) >= 0.6)
         // Long text comes in pieces and can be stopped.
         val done = CountDownLatch(1)
         tts.setOnUtteranceProgressListener(object : Progress() { override fun onStop(id: String?, interrupted: Boolean) = done.countDown() })
@@ -169,6 +173,9 @@ class AnyAppTest {
         assertEquals("silence", SpeechRecognizer.ERROR_NO_MATCH, listen("en-US", Wav(16_000, ShortArray(32_000))).error)
         assertEquals("nothing", SpeechRecognizer.ERROR_NO_MATCH, listen("en-US", Wav(16_000, ShortArray(0))).error)
         assertEquals("still works after them", null, listen("en-US", good).error)
+        val twice = listen("en-US", good, again = true)
+        assertEquals("a caller may start again as soon as it has its answer", null, twice.error)
+        assertTrue(twice.text, share("ask not what your country can do for you", twice.text) >= 0.8)
     }
 
     @Test fun d3_languagesAreListed() {
@@ -209,11 +216,11 @@ class AnyAppTest {
         ctx.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(APP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         assertTrue(device.wait(Until.hasObject(By.pkg(APP)), 20_000))
         toTop()
-        device.wait(Until.findObject(By.pkg(APP).text("Remove")), 5_000).click() // the test voice is the first card
+        device.wait(Until.findObject(By.pkg(APP).text("Remove")), 5_000).click() // the voice is the first card
         device.wait(Until.findObject(By.pkg(APP).text("Tap again to remove")), 5_000).click()
         assertTrue(device.wait(Until.hasObject(By.pkg(APP).textStartsWith("Download ")), 20_000))
         SystemClock.sleep(3_000)
-        withVoice { assertEquals(TextToSpeech.LANG_MISSING_DATA, it.isLanguageAvailable(Locale.US)) }
+        withVoice { assertEquals(TextToSpeech.LANG_MISSING_DATA, it.isLanguageAvailable(Locale("hi", "IN"))) }
         assertEquals("listening still works", null, listen("en-US", clip("en.wav")).error)
     }
 
@@ -261,19 +268,35 @@ class AnyAppTest {
 
     private fun clip(name: String) = Wav.read(inst.context.assets.open(name).use { it.readBytes() })
 
-    private fun listen(language: String, sound: Wav, rate: Int = sound.rate, channels: Int = 1, encoding: Int = AudioFormat.ENCODING_PCM_16BIT): Heard {
-        val (read, write) = ParcelFileDescriptor.createPipe()
+    private fun listen(language: String, sound: Wav, rate: Int = sound.rate, channels: Int = 1, encoding: Int = AudioFormat.ENCODING_PCM_16BIT, again: Boolean = false): Heard {
+        val pipes = ArrayList<ParcelFileDescriptor>()
         val done = CountDownLatch(1)
         var text = ""
         var error: Int? = null
         var partials = 0
         lateinit var r: SpeechRecognizer
+        var more = again
         val start = SystemClock.elapsedRealtime()
+        fun begin() {
+            val (read, write) = ParcelFileDescriptor.createPipe()
+            r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, rate)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, channels)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, encoding))
+            pipes += read
+            thread { try { ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(sound.bytes()) } } catch (_: IOException) {} }
+        }
         inst.runOnMainSync {
             r = SpeechRecognizer.createSpeechRecognizer(ctx, listener)
             r.setRecognitionListener(object : RecognitionListener {
                 fun words(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
-                override fun onResults(b: Bundle?) { text = words(b); done.countDown() }
+                override fun onResults(b: Bundle?) {
+                    text = words(b)
+                    if (more) { more = false; text = ""; begin() } else done.countDown()
+                }
                 override fun onPartialResults(b: Bundle?) { partials++ }
                 override fun onError(e: Int) { if (done.count > 0) error = e; done.countDown() } // the first answer counts
                 override fun onReadyForSpeech(b: Bundle?) = Unit
@@ -283,19 +306,12 @@ class AnyAppTest {
                 override fun onEndOfSpeech() = Unit
                 override fun onEvent(t: Int, b: Bundle?) = Unit
             })
-            r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
-                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)
-                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, rate)
-                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, channels)
-                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, encoding))
+            begin()
         }
-        thread { try { ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(sound.bytes()) } } catch (_: IOException) {} }
         val ended = done.await(120, TimeUnit.SECONDS)
         val millis = SystemClock.elapsedRealtime() - start
         inst.runOnMainSync { r.destroy() }
-        read.close()
+        pipes.forEach { it.close() }
         assertTrue("an answer within two minutes", ended)
         SystemClock.sleep(300) // the recogniser takes one caller at a time
         return Heard(text, error, partials, millis)
@@ -344,6 +360,7 @@ class AnyAppTest {
     private companion object {
         const val APP = "org.navgurukul.aidabba"
         const val SENTENCE = "The children walked to the river and counted seven boats."
-        val TITLES = listOf("Test voice", "Listening: Hindi, Marathi, Urdu", "Listening: English, Spanish, Italian, Portuguese")
+        const val HINDI = "बच्चे नदी के किनारे गए और बहुत देर तक पानी में खेलते रहे।"
+        val TITLES = listOf("NavGurukul voice", "Listening: Hindi, Marathi, Urdu", "Listening: English, Spanish, Italian, Portuguese")
     }
 }

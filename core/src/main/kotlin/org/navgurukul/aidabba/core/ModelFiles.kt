@@ -27,7 +27,7 @@ class ModelFiles(private val root: File) {
         val zip = File(temp, "${pack.id}.zip")
         val part = File(temp, pack.id)
         try {
-            part.deleteRecursively()
+            temp.deleteRecursively() // also what an earlier, interrupted try left
             temp.mkdirs()
             if (copyAndHash(download, zip, pack.bytes) != pack.sha256.lowercase()) return Result.WRONG_FILE
             if (!unzip(zip, part, pack.unpacked) || !usable(pack, part)) return Result.WRONG_FILE

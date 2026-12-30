@@ -41,7 +41,7 @@ static jbyteArray bytes(JNIEnv *env, const char *s) {
 JNIEXPORT jlong FN(load)(JNIEnv *env, jobject self, jstring model, jstring vad) {
     (void) self;
     const char *m = (*env)->GetStringUTFChars(env, model, NULL);
-    const char *v = (*env)->GetStringUTFChars(env, vad, NULL);
+    const char *v = m == NULL ? NULL : (*env)->GetStringUTFChars(env, vad, NULL);
     char err[256] = "The listening model could not be opened";
     tinyasr_models *h = (m != NULL && v != NULL) ? tinyasr_load_file(m, v, err, sizeof err) : NULL;
     if (m != NULL) (*env)->ReleaseStringUTFChars(env, model, m);

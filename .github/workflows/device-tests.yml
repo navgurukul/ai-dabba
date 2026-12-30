@@ -66,9 +66,8 @@ jobs:
         if: steps.native.outputs.cache-hit != 'true'
         run: tools/build_native.sh
 
-      - name: A public-domain test voice, and a key only for the second app
+      - name: A key only for the second app
         run: |
-          tools/ci_test_voice.sh
           keytool -genkeypair -keystore client/other.jks -storepass android -keypass android -alias other \
             -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Another app"
       - name: Build both apps

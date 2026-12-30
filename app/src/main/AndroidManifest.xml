@@ -115,8 +115,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Ends the engines' process when a model is removed. Only this app can send to it. -->
-        <receiver android:name=".LetGoReceiver" android:exported="false" android:process=":speech" />
         <!-- Unpacks a finished download even when the app is closed. Android's downloader sends this from its own app; the
              receiver only looks at downloads this app started. -->
         <receiver android:name=".DownloadReceiver" android:exported="true" tools:ignore="ExportedReceiver">

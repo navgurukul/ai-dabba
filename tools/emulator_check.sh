@@ -4,9 +4,6 @@
 set -euo pipefail
 out=check-out; mkdir -p "$out"
 app=org.navgurukul.aidabba
-python3 -m http.server 8000 --directory packs >"$out/server.txt" 2>&1 &
-server=$!
-trap 'kill $server 2>/dev/null || true' EXIT
 
 adb wait-for-device
 adb install -r app/build/outputs/apk/check/app-check.apk

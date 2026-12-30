@@ -33,7 +33,9 @@ class TranscriptTest {
 
     @Test fun onlyASurePauseEndsTheTurn() {
         val t = Transcript()
-        t.add("""[{"type":"eou","at":1.0,"p":0.4}]""")
+        t.add("""[{"type":"eou","at":0.5,"p":0.9}]""")
+        assertFalse("nothing was said yet", t.ended)
+        t.add("""[{"type":"commit","words":${w("हाँ")}},{"type":"eou","at":1.0,"p":0.4}]""")
         assertFalse(t.ended)
         t.add("""[{"type":"eou","at":3.1,"p":0.93}]""")
         assertTrue(t.ended)

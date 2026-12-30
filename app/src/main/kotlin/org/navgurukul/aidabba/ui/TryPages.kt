@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import org.navgurukul.aidabba.Hearing
 import org.navgurukul.aidabba.Links
 import org.navgurukul.aidabba.Models
@@ -62,7 +63,7 @@ fun ReadPage(lang: String, prefs: Prefs, models: Models, states: Map<String, Pac
     Scroll {
         Title(tr(lang, "Type or paste text, and hear it", "लिखें या पेस्ट करें, और सुनें"))
         val label = tr(lang, "Your text", "आपका लिखा")
-        BasicTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Ella.white, RoundedCornerShape(20.dp))
+        BasicTextField(text, { text = it.take(20_000) }, Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Ella.white, RoundedCornerShape(20.dp))
             .border(1.dp, Ella.edge, RoundedCornerShape(20.dp)).padding(16.dp).semantics { contentDescription = label }, textStyle = sans(18.sp))
         if (speaking) MainButton(tr(lang, "Stop", "रोकें"), { reader.stop() }, Modifier.fillMaxWidth(), Ella.pink)
         else MainButton(tr(lang, "Listen", "सुनें"), { if (text.isNotBlank()) { reader.say(text); prefs.finished() } }, Modifier.fillMaxWidth())
@@ -109,7 +110,7 @@ fun SpeakPage(lang: String, prefs: Prefs, models: Models, states: Map<String, Pa
     val hearing = remember {
         Hearing(ctx, { if (it.isNotEmpty()) text = it }) { e -> listening = false; error = e; if (e == null) prefs.finished() }
     }
-    DisposableEffect(hearing) { onDispose { hearing.close() } }
+    LifecycleStartEffect(hearing) { onStopOrDispose { hearing.close(); listening = false } } // never when nobody sees it
     val withMicrophone = rememberWithMicrophone { error = SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS }
     Scroll {
         Title(tr(lang, "Speak, and it is written down", "बोलें, और यह लिखता जाएगा"))

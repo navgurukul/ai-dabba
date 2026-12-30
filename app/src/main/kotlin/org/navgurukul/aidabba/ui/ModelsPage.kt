@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import kotlinx.coroutines.delay
 import org.navgurukul.aidabba.Links
 import org.navgurukul.aidabba.ModelStore
@@ -43,6 +44,7 @@ fun ModelsPage(lang: String, prefs: Prefs, models: Models, store: ModelStore, st
                 Links.share(ctx, tr(lang, "This free app lets a phone speak and listen without internet:", "यह मुफ़्त ऐप फ़ोन को बिना इंटरनेट के बोलना और सुनना सिखाता है:"),
                     tr(lang, "Share", "शेयर करें"))
             })
+            QuietButton(tr(lang, "Source code and licences", "सोर्स कोड और लाइसेंस"), { Links.page(ctx, Links.SOURCE) })
             QuietButton(tr(lang, "Report a problem", "समस्या बताएँ"), { Links.problem(ctx, "AI Dabba") })
         }
     }
@@ -97,6 +99,7 @@ private fun PackCard(lang: String, pack: Pack, state: PackState, store: ModelSto
 private fun MicrophoneCard(lang: String) {
     val ctx = LocalContext.current
     var allowed by remember { mutableStateOf(mayRecord(ctx)) }
+    LifecycleStartEffect(Unit) { allowed = mayRecord(ctx); onStopOrDispose {} } // also when it was allowed in the settings
     val ask = rememberWithMicrophone { Links.ownSettings(ctx) }
     if (allowed) return
     Card(Ella.sunWash) {

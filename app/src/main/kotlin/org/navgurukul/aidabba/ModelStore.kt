@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import android.os.Process
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -93,7 +92,12 @@ class ModelStore private constructor(private val ctx: Context) {
         } else {
             val request = DownloadManager.Request(Uri.parse(p.url)).setTitle(p.name["en"]).setDescription(ctx.getString(R.string.app_name))
                 .setDestinationInExternalFilesDir(ctx, null, "${p.id}-${p.version}.zip")
-            saved.edit().putLong(p.id, downloads.enqueue(request)).apply()
+            try {
+                saved.edit().putLong(p.id, downloads.enqueue(request)).apply()
+            } catch (e: RuntimeException) { // the phone's downloader is switched off
+                Log.e("ModelStore", "Could not start the download", e)
+                failed[p.id] = PackState.Why.DOWNLOAD
+            }
         }
         refresh()
     }
@@ -105,7 +109,7 @@ class ModelStore private constructor(private val ctx: Context) {
     }
 
     @Synchronized fun remove(p: Pack) {
-        letGo()
+        // An engine that has it open keeps its own hold on the files and is let go within a minute (Held).
         models.files.remove(p)
         voicesChanged(p)
         refresh()
@@ -139,9 +143,6 @@ class ModelStore private constructor(private val ctx: Context) {
         worker.execute(finished)
     }
 
-    /** The engines end and forget the old files; Android starts them again when an app needs them. */
-    private fun letGo() = ctx.sendBroadcast(Intent(ctx, LetGoReceiver::class.java))
-
     /** Tells apps that show a list of voices to look again. */
     private fun voicesChanged(p: Pack) {
         if (p.kind != Pack.SPEAK) return
@@ -161,11 +162,5 @@ class DownloadReceiver : BroadcastReceiver() {
         val wait = goAsync()
         // If Android ends the app before this is done, the next opening of the app finishes it.
         ModelStore.get(ctx).downloaded(intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)) { wait.finish() }
-    }
-}
-
-class LetGoReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
-        Process.killProcess(Process.myPid())
     }
 }

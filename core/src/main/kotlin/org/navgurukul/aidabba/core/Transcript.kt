@@ -22,7 +22,7 @@ class Transcript {
                 "commit" -> { append(done, e.optJSONArray("words")); open = "" }
                 "replace" -> { done.clear(); append(done, e.optJSONArray("words")); open = "" }
                 "partial" -> open = StringBuilder().also { append(it, e.optJSONArray("open")); append(it, e.optJSONArray("tail")) }.toString()
-                "eou" -> if (e.optDouble("p", 0.0) > 0.5) ended = true
+                "eou" -> if (e.optDouble("p", 0.0) > 0.5 && text.isNotEmpty()) ended = true // not a pause before the first word
             }
         }
     }
