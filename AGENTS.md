@@ -37,7 +37,8 @@ doesn't allow it.
 - `client/`: a second app with another key that uses this one as any app would; the emulator job in
   `device-tests.yml` runs it. Add a test there for everything other apps can do.
 - `app/src/main/assets/catalogue.json`: the models. Packs are made with `tools/make_pack.py` and put on the `packs-1` release.
-- `store/`: listing, privacy policy, Data safety answers, release notes, Play setup (`play-ci.md`).
+- `site/`: the web page and privacy policy (GitHub Pages). `tools/make_icon.py` draws the icon.
+- `store/`: listing, Data safety answers, release notes, Play setup (`play-ci.md`).
 - `docs/`: the app's plan, and the starter version it was made from.
 
 Baloo 2 here has Latin letters only; Hindi is drawn in the phone's own Hindi font.

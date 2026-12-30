@@ -1,4 +1,4 @@
-# Permissions this app may ask for, one per line. Each is explained in store/privacy-policy.html.
+# Permissions this app may ask for, one per line. Each is explained in site/privacy.html.
 # To download a model the person chose.
 android.permission.INTERNET
 # To write down speech.
