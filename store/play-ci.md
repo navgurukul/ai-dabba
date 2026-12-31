@@ -6,10 +6,12 @@ it only tests and builds. Pull requests never release. Production: Actions → R
 ## Setup, once per app
 
 - [ ] Play Console app `org.navgurukul.aidabba` in the NavGurukul developer account
-- [ ] Upload key, kept outside the repo. The first bundle is uploaded by hand
-- [ ] The app's own service account, with access to this app only: "Release apps to testing tracks"
-- [ ] GitHub secrets: `PLAY_SERVICE_ACCOUNT`, `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`,
+- [x] Upload key, kept outside the repo
+- [ ] The service account our apps share for releases, given access to this app
+- [ ] GitHub secret `PLAY_SERVICE_ACCOUNT`, set last: from then on every push to `main` releases
+- [x] The other GitHub secrets: `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`,
       `UPLOAD_KEY_PASSWORD`, and `FIREBASE_TEST_LAB` (the shared Test Lab key for the real-phone check before production)
-- [ ] Privacy policy published on the web
+- [x] Privacy policy published on the web
 - [ ] Play forms: content rating, target audience, Data safety, ads (none), advertising ID (no)
-- [ ] Listing text and pictures (`listing.md`)
+- [ ] Listing text and pictures (`listing.md`, `graphics/`, `screenshots/`), sent by `tools/play_listing.py`. New
+      pictures: Actions, Device tests, `store_pictures`
