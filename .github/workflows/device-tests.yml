@@ -21,6 +21,10 @@ on:
         description: "Also run the debug build on a real phone in Firebase Test Lab (free quota: ~5 a day, all apps)"
         type: boolean
         default: false
+      store_pictures:
+        description: "Also take the pictures for the store page (in the emulator-check artifact, folder store)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -79,6 +83,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Speak and listen from another app
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STORE_PICTURES: ${{ inputs.store_pictures || false }}
         with:
           api-level: 34
           target: google_apis
