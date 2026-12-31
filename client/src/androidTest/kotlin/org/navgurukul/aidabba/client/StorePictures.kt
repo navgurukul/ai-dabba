@@ -13,6 +13,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.regex.Pattern
 
 /** Pictures of the real app for its store page. Only when asked (tools/emulator_check.sh), after AnyAppTest. */
 @RunWith(AndroidJUnit4::class)
@@ -49,9 +50,11 @@ class StorePictures {
         open(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
         assertTrue(device.wait(Until.hasObject(By.pkg(APP).text("NavGurukul voice")), 30_000))
         // AnyAppTest removed the voice, which is the first card.
-        device.wait(Until.findObject(By.pkg(APP).textStartsWith("Download ")), 5_000)?.click()
+        device.wait(Until.findObject(By.pkg(APP).text(Pattern.compile("Download \\d+ MB"))), 5_000).click()
         // Two cards fit on the screen, and the second one's model is already here.
-        assertTrue("the voice is here", bothHere())
+        val here = bothHere()
+        if (!here) picture("0-no-voice")
+        assertTrue("the voice is here", here)
         picture("1-models")
 
         tap("Listen")
