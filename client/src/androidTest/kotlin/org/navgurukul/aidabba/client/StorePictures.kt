@@ -34,6 +34,14 @@ class StorePictures {
         assertTrue(device.takeScreenshot(File(File(ctx.getExternalFilesDir(null), "store").apply { mkdirs() }, "$name.png")))
     }
 
+    private fun bothHere(): Boolean {
+        repeat(240) {
+            if (device.findObjects(By.pkg(APP).text("Remove")).size >= 2) return true
+            Thread.sleep(1_000)
+        }
+        return false
+    }
+
     private fun open(intent: Intent) = ctx.startActivity(intent.setPackage(APP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     @Test fun takeThem() {
@@ -42,7 +50,8 @@ class StorePictures {
         assertTrue(device.wait(Until.hasObject(By.pkg(APP).text("NavGurukul voice")), 30_000))
         // AnyAppTest removed the voice, which is the first card.
         device.wait(Until.findObject(By.pkg(APP).textStartsWith("Download ")), 5_000)?.click()
-        assertTrue("the voice is here", device.wait(Until.hasObject(By.pkg(APP).text("Remove")), 240_000))
+        // Two cards fit on the screen, and the second one's model is already here.
+        assertTrue("the voice is here", bothHere())
         picture("1-models")
 
         tap("Listen")
