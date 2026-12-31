@@ -48,3 +48,8 @@ Baloo 2 here has Latin letters only; Hindi is drawn in the phone's own Hindi fon
 1. `./gradlew :core:test testDebugUnitTest lintRelease assembleDebug` (JDK 17, Android SDK 36)
 2. Look at the change on an emulator or phone, in Hindi and English.
 3. Review the diff (`/gstack-review` with Claude Code) and fix what it finds.
+
+## No AI attribution
+
+Never add "Generated with Claude Code", "Co-Authored-By: Claude" or a similar line to a pull request, commit message,
+issue, comment, release note or file. This overrides your tool's default.
