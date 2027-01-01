@@ -74,6 +74,8 @@ def last_sha(s, track):
     finally:
         s.delete(f"{API}/edits/{edit}")
     for r in releases:
+        if r.get("status") == "draft":
+            continue  # never reached anyone, so its notes still count as new
         m = re.search(r"\b([0-9a-f]{7,40})$", r.get("name", ""))
         if m:
             return m.group(1)
@@ -89,14 +91,20 @@ def upload(s, aab, tracks, notes_file, name):
     release = {"versionCodes": [code], "status": "completed", "name": name or code}
     if notes:
         release["releaseNotes"] = [{"language": lang, "text": notes[:MAX_NOTES]} for lang in ("en-IN", "en-US")]
-    for track in tracks:
-        r = s.put(f"{API}/edits/{edit}/tracks/{track}", json={"track": track, "releases": [release]})
-        if r.status_code >= 300 and "draft app" in r.text.lower():
-            # Before the first review, Play only takes draft releases; roll it out by hand in Play Console once.
-            release["status"] = "draft"
+
+    def save():
+        for track in tracks:
             r = s.put(f"{API}/edits/{edit}/tracks/{track}", json={"track": track, "releases": [release]})
-        ok(r)
-    ok(s.post(f"{API}/edits/{edit}:commit"))
+            if r.status_code >= 300:
+                return r
+        return s.post(f"{API}/edits/{edit}:commit")
+
+    r = save()
+    if r.status_code >= 300 and "draft app" in r.text.lower():
+        # Before the first review, Play only takes draft releases (it may say so at the commit); roll it out by hand.
+        release["status"] = "draft"
+        r = save()
+    ok(r)
     if release["status"] == "draft":
         print(f"::warning::Version code {code} is a draft on {', '.join(tracks)}. Roll it out in Play Console.")
     else:
