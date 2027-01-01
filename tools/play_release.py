@@ -88,11 +88,19 @@ def upload(s, aab, tracks, notes_file, name):
     code = str(bundle["versionCode"])
     release = {"versionCodes": [code], "status": "completed", "name": name or code}
     if notes:
-        release["releaseNotes"] = [{"language": "en-US", "text": notes[:MAX_NOTES]}]
+        release["releaseNotes"] = [{"language": lang, "text": notes[:MAX_NOTES]} for lang in ("en-IN", "en-US")]
     for track in tracks:
-        ok(s.put(f"{API}/edits/{edit}/tracks/{track}", json={"track": track, "releases": [release]}))
+        r = s.put(f"{API}/edits/{edit}/tracks/{track}", json={"track": track, "releases": [release]})
+        if r.status_code >= 300 and "draft app" in r.text.lower():
+            # Before the first review, Play only takes draft releases; roll it out by hand in Play Console once.
+            release["status"] = "draft"
+            r = s.put(f"{API}/edits/{edit}/tracks/{track}", json={"track": track, "releases": [release]})
+        ok(r)
     ok(s.post(f"{API}/edits/{edit}:commit"))
-    print(f"Released version code {code} to {', '.join(tracks)}.")
+    if release["status"] == "draft":
+        print(f"::warning::Version code {code} is a draft on {', '.join(tracks)}. Roll it out in Play Console.")
+    else:
+        print(f"Released version code {code} to {', '.join(tracks)}.")
 
 
 def main():
