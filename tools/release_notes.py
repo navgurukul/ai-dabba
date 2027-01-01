@@ -30,14 +30,14 @@ def git(*args, input_text=None):
 
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else ""
-    try:
-        git("cat-file", "-e", f"{base}^{{commit}}")
-    except subprocess.CalledProcessError:
+    if base:
         try:
-            base = git("rev-parse", "HEAD~1").strip()
+            git("cat-file", "-e", f"{base}^{{commit}}")
         except subprocess.CalledProcessError:
-            # The first commit: compare with the empty tree, so everything counts as new.
-            base = git("hash-object", "-t", "tree", "--stdin", input_text="").strip()
+            base = git("rev-parse", "HEAD~1").strip()
+    else:
+        # Nothing released yet: compare with the empty tree, so everything counts as new.
+        base = git("hash-object", "-t", "tree", "--stdin", input_text="").strip()
     notes_changed = bool(git("diff", "--name-only", f"{base}..HEAD", "--", NOTES_FILE).strip())
     app_changed = bool(git("diff", "--name-only", f"{base}..HEAD", "--", *APP_PATHS).strip())
     with open(NOTES_FILE, encoding="utf-8") as f:
